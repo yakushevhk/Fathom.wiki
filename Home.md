@@ -17,9 +17,9 @@ Unlike a single-shot LLM prompt, Fathom treats research as an **ongoing, paralle
 | **Crates** | **10** (Cargo workspace, strict DAG, no circular deps) |
 | **Tools** | **46** built-in + 5 browser (CDP) |
 | **Search backends** | **7** — Linkup, Exa, Tavily, Serper, Brave, Parallel.ai, DuckDuckGo |
-| **Test annotations** | **92** (`#[test]` / `#[tokio::test]` / `#[proptest]`) |
-| **Test files** | 22 |
-| **Assertions** | **3,531** |
+| **Test annotations** | **204** (`#[test]` / `#[tokio::test]` / `#[proptest]`) |
+| **Test files** | **22** |
+| **Assertions** | **3,735** |
 | **Agent roles** | 5 (coordinator, researcher, analyst, verifier, writer) |
 | **CRM integrations** | 3 (amoCRM, Bitrix24, HubSpot) |
 | **Export formats** | PDF, HTML, JSON, DOCX, Markdown |

@@ -249,7 +249,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 #### Testing
 
-- **92 test annotations** across 22 test files (3,531 total assertions).
+- **204 test annotations** across 22 test files (3,735 total assertions).
 - **E2E tests**: `e2e_basic_research`, `e2e_multi_agent`, `e2e_real_tools` — full pipeline tests against live APIs.
 - **Integration tests**: `integration_export_notify`, `integration_history` — cross-crate integration tests.
 - **Property-based testing** with `proptest` for memory operations, tool dispatch, and configuration parsing.
