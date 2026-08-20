@@ -1,7 +1,7 @@
 # Getting Started with Fathom
 
-> **Fathom** — autonomous research agent for OSINT, lead generation, and deep-dive analysis.  
-> Written in Rust. One binary, 46+ tools, 7 search backends, hierarchical sub-agents.
+> **Fathom** — universal autonomous AI worker. Research, outreach, code, computer use — any task, autonomously.  
+> Written in Rust. One binary, 63 tools (57 built-in + 6 computer), 7 search backends, hierarchical sub-agents.
 
 ---
 
@@ -15,6 +15,7 @@
   - [Config path override](#config-path-override)
   - [CLI config management](#cli-config-management)
 - [Setting Up Search Backend API Keys](#setting-up-search-backend-api-keys)
+- [Computer Service and Governance](#computer-service-and-governance)
 - [LLM Provider Configuration](#llm-provider-configuration)
   - [Multi-model routing](#multi-model-routing)
   - [Environment variables](#environment-variables)
@@ -65,20 +66,22 @@ cargo build --release
 ./target/release/fathom --help
 ```
 
-The workspace consists of 10 crates plus the root binary:
+The workspace consists of 12 crates plus the root binary:
 
 | Crate | Purpose |
 |---|---|
 | `pr-core` | Types, config, memory, skills, export, CRM — foundational shared infrastructure |
 | `pr-llm` | LLM provider abstraction — chat completions, streaming, embeddings |
 | `pr-agent` | Hierarchical agent runtime — coordinator, researcher, analyst, verifier, writer |
-| `pr-tools` | 46+ built-in tool registry with typed schemas |
+| `pr-tools` | 57 built-in tool registry with typed schemas |
 | `pr-mcp` | Model Context Protocol — client and server |
 | `pr-persistence` | SQLite/PostgreSQL databases — contacts, sessions, jobs |
 | `pr-memory` | Long-term semantic memory — hybrid search, entity graph, absorb pipeline |
 | `pr-server` | Axum HTTP API — REST, SSE streaming, approval, dashboard |
 | `pr-tui` | Ratatui terminal interface — tree view, live streaming, replay |
 | `pr-lsp` | LSP server (extended tool access) |
+| `pr-governance` | Policy engine, allow/deny rules, immutable audit trail, AES-256-GCM credentials vault |
+| `pr-supervisor` | Docker-based computer provisioning, isolated containers per agent, health checks |
 
 The release profile uses `lto = true` and `strip = true` for minimal binary size.
 
@@ -289,6 +292,108 @@ The `backend` field controls how backends are used:
 | `smart` | Runs **all** configured backends simultaneously, merges results via Reciprocal Rank Fusion (RRF), deduplicates by URL. Broadest coverage but consumes quota from every provider. |
 
 **Quick start with no API keys:** Fathom works out of the box with `backend = "duckduckgo"` — no registration needed. Add a `[search.*]` section for each paid backend as you go.
+
+---
+
+## Computer Service and Governance
+
+Fathom can provision isolated Docker containers for computer-use tasks — browser automation, software testing, and any task requiring a full desktop environment. The **Supervisor** crate manages the lifecycle of these containers, while the **Governance** crate enforces security policies.
+
+### Computer Use
+
+| Feature | Description |
+|---|---|
+| **Isolated containers** | Each agent gets its own ephemeral Docker container with a VNC-accessible desktop |
+| **Browser automation** | Built-in Playwright-based automation inside the container |
+| **File system access** | Controlled mount points for input/output data |
+| **Health checks** | Supervisor monitors container health and restarts on failure |
+
+Configuration in `~/.fathom/config.toml`:
+
+```toml
+[computer]
+enabled = true
+image = "fathom/computer:latest"        # Docker image for the computer sandbox
+memory_limit = "4gb"                     # Per-container memory limit
+cpu_limit = 2                            # Per-container CPU limit
+timeout_seconds = 1800                   # Max container runtime
+vnc_password = "fathom-vnc"              # VNC access password
+
+[supervisor]
+pool_size = 3                            # Pre-warmed container pool
+max_containers = 10                      # Global container limit
+health_check_interval = 30               # Seconds between health checks
+```
+
+### Governance & Policy Engine
+
+The Governance crate provides a policy engine that controls which actions agents can perform:
+
+```toml
+[governance]
+enabled = true
+policy_file = "~/.fathom/policies.toml"  # Policy rules file
+
+[governance.audit]
+log_file = "~/.fathom/audit.log"         # Immutable audit trail
+encryption_key = ""                       # AES-256-GCM key (auto-generated if empty)
+```
+
+**Policy rules** (`policies.toml`):
+
+```toml
+# Allow/deny rules for specific tools
+[[rules]]
+action = "allow"
+tool = "web_search"
+reason = "Safe search operations"
+
+[[rules]]
+action = "deny"
+tool = "shell_execute"
+reason = "Shell access blocked for security"
+
+[[rules]]
+action = "allow"
+tool = "shell_execute"
+args = { command = "git*" }
+reason = "Only git commands allowed"
+
+# Credential access rules
+[[rules]]
+action = "deny"
+tool = "read_credential"
+vault = "production"
+reason = "Production credentials restricted"
+
+# Rate limiting
+[[rules]]
+action = "rate_limit"
+tool = "web_search"
+max_per_minute = 60
+reason = "Rate limit search queries"
+```
+
+The governance engine enforces rules in order — first match wins. Every action is logged to the immutable audit trail with a timestamp, agent ID, tool, arguments, and decision.
+
+### CLI Commands
+
+```bash
+# Start the computer service
+fathom computer start --pool 3
+
+# List running containers
+fathom computer ps
+
+# Execute a command inside a container
+fathom computer exec <container-id> -- command
+
+# View governance audit log
+fathom governance audit --tail 50
+
+# Reload policy rules without restart
+fathom governance reload
+```
 
 ---
 

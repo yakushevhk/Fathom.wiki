@@ -9,23 +9,28 @@ A comprehensive overview of every feature area in Fathom — from hierarchical s
 1. [Hierarchical Sub-Agents](#1-hierarchical-sub-agents)
 2. [Seven Search Backends](#2-seven-search-backends)
 3. [OSINT & Lead Generation Pipeline](#3-osint--lead-generation-pipeline)
-4. [46-Tool Catalog](#4-46-tool-catalog)
+4. [63-Tool Catalog](#4-63-tool-catalog)
 5. [Semantic Memory (Absorb, Hybrid Search, Entity Graph)](#5-semantic-memory-absorb-hybrid-search-entity-graph)
 6. [Durable Background Jobs](#6-durable-background-jobs)
 7. [HTTP API & Dashboard](#7-http-api--dashboard)
 8. [MCP Client & Server](#8-mcp-client--server)
 9. [TUI (Terminal UI)](#9-tui-terminal-ui)
 10. [Context Management](#10-context-management)
-11. [Goal Mode](#11-goal-mode)
-12. [Watch Mode](#12-watch-mode)
-13. [Approval Flow](#13-approval-flow)
-14. [Question Tool](#14-question-tool)
-15. [Export Formats](#15-export-formats)
-16. [CRM Sync](#16-crm-sync)
-17. [Hooks System](#17-hooks-system)
-18. [Profiles (Personas)](#18-profiles-personas)
-19. [Multi-Model Routing](#19-multi-model-routing)
-20. [File Memory & Skills](#20-file-memory--skills)
+11. [Computer Use (Playwright)](#11-computer-use-playwright)
+12. [Governance & Safety](#12-governance--safety)
+13. [Coworkers & Schedules](#13-coworkers--schedules)
+14. [Credentials Vault](#14-credentials-vault)
+15. [Notifications & Observability](#15-notifications--observability)
+16. [Goal Mode](#16-goal-mode)
+17. [Watch Mode](#17-watch-mode)
+18. [Approval Flow](#18-approval-flow)
+19. [Question Tool](#19-question-tool)
+20. [Export Formats](#20-export-formats)
+21. [CRM Sync](#21-crm-sync)
+22. [Hooks System](#22-hooks-system)
+23. [Profiles (Personas)](#23-profiles-personas)
+24. [Multi-Model Routing](#24-multi-model-routing)
+25. [File Memory & Skills](#25-file-memory--skills)
 
 ---
 
@@ -266,16 +271,17 @@ fathom run \
 
 ---
 
-## 4. 46-Tool Catalog
+## 4. 63-Tool Catalog
 
-Fathom ships with **46 built-in tools** plus **5 browser automation tools** (CDP-based), all managed through a central **ToolRegistry** with typed schemas, validation, and automatic documentation generation.
+Fathom ships with **57 built-in tools** plus **6 computer-use tools** (Playwright-based), all managed through a central **ToolRegistry** with typed schemas, validation, and automatic documentation generation.
 
 ### Tool Categories
 
 | Category | Tools |
 |----------|-------|
 | **Web Search** | `web_search` (7 backends), `web_crawl`, `web_feed`, `extract_links` |
-| **Browser** | `browser_navigate`, `browser_click`, `browser_extract`, `browser_screenshot`, `browser_pdf` (CDP) |
+| **Browser (CDP)** | `browser_navigate`, `browser_click`, `browser_extract`, `browser_screenshot`, `browser_pdf` (CDP) |
+| **Computer Use** | `computer_snapshot`, `computer_navigate`, `computer_click`, `computer_type`, `computer_key`, `computer_screenshot` |
 | **File System** | `read_file`, `write_file`, `edit_file`, `list_dir`, `grep`, `glob` |
 | **Shell** | `run_command`, `run_script` (sandboxed) |
 | **Code Analysis** | `code_symbols`, `repo_map` (AST-based codebase understanding) |
@@ -575,7 +581,7 @@ Jobs marked `running` whose recorded PID is no longer alive are displayed as `st
 
 ## 7. HTTP API & Dashboard
 
-Fathom provides a REST API built on **Axum** for programmatic control of research sessions. Start with:
+Fathom provides a REST API built on **Axum** for programmatic control of autonomous AI workers. The API exposes session lifecycle management, agent inspection, live event streaming, operator-in-the-loop controls (steering, question/answer, tool-call approval), a long-term semantic memory store, durable background jobs, **computer relay**, **credentials vault**, **coworker/channel/schedule management**, **governance endpoints**, **observability**, **replay**, and **AG-UI event streaming**. Start with:
 
 ```bash
 fathom serve --port 8080
@@ -626,6 +632,31 @@ curl -H "X-Api-Key: your-key" http://localhost:8080/api/v1/sessions
 | `GET` | `/api/v1/jobs` | List jobs |
 | `GET` | `/api/v1/jobs/:id` | Job status |
 | `DELETE` | `/api/v1/jobs/:id` | Cancel a job |
+| `POST` | `/api/v1/computers/:agent_id/command` | Execute a computer command (snapshot, click, type, key) |
+| `GET` | `/api/v1/computers/:agent_id/screen` | WebSocket for screen streaming |
+| `GET` | `/api/v1/computers/:agent_id/control` | WebSocket for human takeover |
+| `GET` | `/api/v1/computers/:agent_id/files/*` | Read/write files in the computer workspace |
+| `POST` | `/api/v1/credentials` | Add a credential to the vault |
+| `GET` | `/api/v1/credentials` | List credential names (no plaintext) |
+| `DELETE` | `/api/v1/credentials/:id` | Delete a credential |
+| `POST` | `/api/v1/coworkers` | Create a coworker profile |
+| `GET` | `/api/v1/coworkers` | List all coworkers |
+| `GET` | `/api/v1/coworkers/:id` | Get coworker details |
+| `DELETE` | `/api/v1/coworkers/:id` | Delete a coworker |
+| `POST` | `/api/v1/channels` | Create a channel |
+| `GET` | `/api/v1/channels` | List channels |
+| `DELETE` | `/api/v1/channels/:id` | Delete a channel |
+| `POST` | `/api/v1/schedules` | Create a schedule |
+| `GET` | `/api/v1/schedules` | List schedules |
+| `DELETE` | `/api/v1/schedules/:id` | Delete a schedule |
+| `POST` | `/api/v1/replay` | Create a replay of a session |
+| `GET` | `/api/v1/replay/:id` | Get replay state |
+| `POST` | `/api/v1/governance/decide` | Authorize a tool call against policy |
+| `GET` | `/api/v1/governance/audit` | List audit trail entries |
+| `GET` | `/api/v1/observability/summary` | Get observability summary |
+| `POST` | `/api/v1/notifications/test` | Send a test notification |
+| `GET` | `/ag-ui/events` | AG-UI versioned event stream with bounded reconnect replay |
+| `GET` | `/ag-ui/health` | AG-UI health check |
 
 ### SSE Streaming
 
@@ -679,6 +710,38 @@ pr_tool_calls_total 890
 pr_http_requests_total 234
 pr_request_duration_seconds_bucket{le="0.1"} 100
 ```
+
+### Computer Relay
+
+The HTTP API proxies the computer service through `/api/v1/computers/:agent_id/*`:
+
+- **Command** — `POST /api/v1/computers/:agent_id/command` with body `{"action":"snapshot"|"click"|"type"|"key", ...}`
+- **Screen streaming** — `GET /api/v1/computers/:agent_id/screen` WebSocket for live screen sharing
+- **Human takeover** — `GET /api/v1/computers/:agent_id/control` WebSocket allows a human to grab control at any time
+- **File workspace** — `GET /api/v1/computers/:agent_id/files/*` for bounded, path-confined reads/writes
+
+The relay routes to the correct Docker container per agent via `crates/supervisor`.
+
+### Coworkers, Channels & Schedules
+
+Full CRUD for autonomous worker management:
+
+- **Coworkers** — persistent profiles with identity, goals, and optional linked sessions/channels
+- **Channels** — link coworkers to surfaces (CLI, HTTP, messaging)
+- **Schedules** — cron-like timers that trigger coworker runs, atomically claimed to prevent double execution
+
+### Credentials Vault
+
+Secrets are stored AES-256-GCM encrypted. The API never returns plaintext in list responses. There is no secret-input tool in the agent registry — operators enter secrets through the UI, and the relay adds an `x-fathom-operator` claim.
+
+### Governance & Audit
+
+- `POST /api/v1/governance/decide` — authorize a tool call against the policy engine (allow/deny rules)
+- `GET /api/v1/governance/audit` — immutable audit trail with redacted authorization events
+
+### AG-UI Event Stream
+
+`GET /ag-ui/events` provides versioned event envelopes with bounded reconnect replay via `Last-Event-ID`. The AG-UI powers the Tauri v2 desktop app and Next.js 16 web dashboard.
 
 ---
 

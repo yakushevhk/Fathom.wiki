@@ -22,7 +22,7 @@ fathom <COMMAND> [OPTIONS] [ARGUMENTS]
 | `run` | Headless research investigation (full pipeline: plan, gather, verify, persist, deliver) |
 | `tui` | Interactive terminal UI with live agent tree, streaming output, and session replay |
 | `serve` | HTTP API server (Axum) with REST endpoints, SSE streaming, and dashboard |
-| `mcp-serve` | Expose all 46 built-in tools over stdio MCP (Model Context Protocol) |
+| `mcp-serve` | Expose all 63 tools (57 built-in + 6 computer) over stdio MCP (Model Context Protocol) |
 | `memory` | Long-term semantic memory operations (search, list, stats, distill, GC) |
 | `sessions` | Browse past session history stored in `.research.db` databases |
 | `resume` | Resume an interrupted session by re-running its unfinished sub-tasks |
@@ -88,7 +88,7 @@ fathom run "Acme team" --repeat 21600
 
 1. **Plan** — coordinator decomposes the request into 2–5 subtasks.
 2. **Persist** — planned subtasks saved to the session database.
-3. **Gather** — sub-agents run in parallel, using 46+ tools across 7 search backends.
+3. **Gather** — sub-agents run in parallel, using 63 tools across 7 search backends.
 4. **Goal Mode** — LLM judge reviews findings against the goal; gap-filling rounds run if needed (up to `replan_rounds`).
 5. **Synthesize** — coordinator writes the final report.
 6. **Export** — PDF/HTML/JSON/DOCX via configured `[export] format`.
@@ -286,7 +286,7 @@ curl http://localhost:8080/api/v1/sessions/<SESSION_ID>/results
 
 ## `mcp-serve` — MCP Server
 
-Exposes all 46 built-in agent tools over stdio using the Model Context Protocol (MCP).
+Exposes all 63 agent tools (57 built-in + 6 computer) over stdio using the Model Context Protocol (MCP).
 
 ```bash
 fathom mcp-serve

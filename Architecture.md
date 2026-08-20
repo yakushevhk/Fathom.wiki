@@ -1,6 +1,6 @@
 # Architecture
 
-Fathom is a modular, 10-crate Rust workspace powering a hierarchical sub-agent research engine. The core is built around an async agent loop on `tokio` with a broadcast-channel event bus, a pluggable tool execution pipeline, and a coordinator that decomposes work across sub-agents. Every component is designed for observability, crash recovery, and graceful degradation.
+Fathom is a modular, 12-crate Rust workspace powering a hierarchical sub-agent research engine. The core is built around an async agent loop on `tokio` with a broadcast-channel event bus, a pluggable tool execution pipeline, and a coordinator that decomposes work across sub-agents. Every component is designed for observability, crash recovery, and graceful degradation.
 
 ---
 
@@ -31,13 +31,15 @@ fathom/
 │   ├── core/          # Fundamental types and domain logic (zero dependencies)
 │   ├── llm/           # LLM provider abstraction trait
 │   ├── agent/         # Agent runtime, coordinator, control plane
-│   ├── tools/         # 46 built-in tools + 5 browser tools
+│   ├── tools/         # 57 built-in tools + 6 computer tools
 │   ├── memory/        # Long-term semantic memory + entity graph
 │   ├── mcp/           # Model Context Protocol (client + server)
 │   ├── persistence/   # Data storage (SQLite, PostgreSQL, jobs)
 │   ├── server/        # Axum HTTP API server
 │   ├── tui/           # Ratatui terminal interface
-│   └── lsp/           # Language Server Protocol (editor integration)
+│   ├── lsp/           # Language Server Protocol (editor integration)
+│   ├── governance/    # Policy engine, audit trail, credentials vault
+│   └── supervisor/    # Computer provisioning, Docker, health checks
 └── src/main.rs        # CLI entry point (clap-based routing)
 ```
 
@@ -48,13 +50,15 @@ fathom/
 | **core** | Shared types, configuration, error types, domain models (`SessionId`, `AgentId`, `Message`, `ToolCall`, `AgentEvent`, `Finding`, `AppConfig`). Every other crate imports from `core`. |
 | **llm** | `LlmProvider` trait — single abstraction for all LLM providers. `complete()` and `stream()` methods. Built-in `DeepSeekProvider` with retry, streaming fallback, and response size limits. |
 | **agent** | Heart of the system. Contains `AgentRuntime` (main loop), `Coordinator` (session orchestration), `CompactionEngine` (context compression), `PromptBuilder` (3-tier caching), `ToolExecutor` (parallel dispatch), `DoomLoopDetector`, `ProcessManager` (multi-process), `SessionResumer`, and lifecycle hooks. 14 modules total. |
-| **tools** | 46 tools implementing the `Tool` trait. Categories: web search (7 backends), files, shell, browser (CDP), vision, git, PDF, REPL (Python/Node), OSINT/extraction, verification, enrichment, memory, git, code analysis, control plane. |
+| **tools** | 57 tools implementing the `Tool` trait. Categories: web search (7 backends), files, shell, computer (CDP-based browser), vision, git, PDF, REPL (Python/Node), OSINT/extraction, verification, enrichment, memory, git, code analysis, control plane. |
 | **memory** | Long-term semantic memory (mem0/Memora model). SQLite-backed with FTS5, embeddings (384d vectors), typed entity graph, append-only versioning, hybrid search, and digest generation. |
 | **mcp** | Model Context Protocol client (stdio + HTTP transports, OAuth, dynamic tool discovery) and server (`fathom mcp-serve`). Bridge layer wraps remote MCP tools as `Tool` trait implementations. |
 | **persistence** | SQLite (WAL mode, 4-connection pool) for sessions/agents/messages/findings. PostgreSQL backend for contacts. `JobsDb` for durable background jobs. `SessionHistory` for browsing past runs. |
 | **server** | Axum HTTP API — 20+ endpoints for session lifecycle, SSE streaming, control plane (steer, answer, approve), jobs, contacts, memory, Prometheus metrics, and embedded dashboard. |
 | **tui** | Ratatui terminal interface — agent tree, streaming output, event log, thinking panel, memory/jobs panels, operator input for questions and approvals. |
 | **lsp** | Language Server Protocol integration — auto-detection and installation of language servers, LLM-facing tool adapter for IDE-based agent interaction. |
+| **governance** | Policy engine, allow/deny rules, immutable audit trail, AES-256-GCM encrypted credentials vault |
+| **supervisor** | Docker-based computer provisioning, isolated containers per agent, health checks, port management |
 
 ---
 
@@ -66,6 +70,8 @@ core  ←──  llm  ←──  agent  ←──  server
   └── tools ─┴── mcp ───┴── tui ────┘
        ↑          └── persistence ──┘
        └── memory ──┘ (depends on core + llm)
+       └── governance ──┘ (depends on core)
+       └── supervisor ──┘ (depends on core + agent)
 ```
 
 ```

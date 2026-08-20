@@ -1,6 +1,6 @@
 # HTTP API Reference
 
-Fathom provides a REST API built on **Axum** for programmatic control of research. The API exposes session lifecycle management, agent inspection, live event streaming, operator-in-the-loop controls (steering, question/answer, tool-call approval), a long-term semantic memory store, and a durable background jobs subsystem. All endpoints under `/api/v1` are protected by authentication and rate limiting when configured.
+Fathom provides a REST API built on **Axum** for programmatic control of its autonomous AI workers. The API exposes session lifecycle management, agent inspection, live event streaming, operator-in-the-loop controls (steering, question/answer, tool-call approval), a long-term semantic memory store, a durable background jobs subsystem, computer use (screen streaming, human takeover, file operations), a credentials vault, coworker profiles, channels, schedules, session replay, a governance/policy engine, observability metrics, notification testing, and an AG-UI event stream. All endpoints under `/api/v1` are protected by authentication and rate limiting when configured.
 
 ---
 
@@ -1091,6 +1091,31 @@ curl -X POST http://localhost:8080/api/v1/jobs/019fd38a-.../rerun \
 | `POST` | `/api/v1/memories/gc` | Garbage collection |
 | `GET` | `/api/v1/memories/:id` | Get single memory |
 | `DELETE` | `/api/v1/memories/:id` | Archive a memory |
+| `POST` | `/api/v1/computers/:agent_id/command` | Execute a computer command (snapshot, click, type, key) |
+| `GET` | `/api/v1/computers/:agent_id/screen` | WebSocket for screen streaming |
+| `GET` | `/api/v1/computers/:agent_id/control` | WebSocket for human takeover |
+| `GET` | `/api/v1/computers/:agent_id/files/*` | Read/write files in the computer workspace |
+| `POST` | `/api/v1/credentials` | Add a credential to the vault |
+| `GET` | `/api/v1/credentials` | List credential names (no plaintext) |
+| `DELETE` | `/api/v1/credentials/:id` | Delete a credential |
+| `POST` | `/api/v1/coworkers` | Create a coworker profile |
+| `GET` | `/api/v1/coworkers` | List all coworkers |
+| `GET` | `/api/v1/coworkers/:id` | Get coworker details |
+| `DELETE` | `/api/v1/coworkers/:id` | Delete a coworker |
+| `POST` | `/api/v1/channels` | Create a channel |
+| `GET` | `/api/v1/channels` | List channels |
+| `DELETE` | `/api/v1/channels/:id` | Delete a channel |
+| `POST` | `/api/v1/schedules` | Create a schedule |
+| `GET` | `/api/v1/schedules` | List schedules |
+| `DELETE` | `/api/v1/schedules/:id` | Delete a schedule |
+| `POST` | `/api/v1/replay` | Create a replay of a session |
+| `GET` | `/api/v1/replay/:id` | Get replay state |
+| `POST` | `/api/v1/governance/decide` | Authorize a tool call against policy |
+| `GET` | `/api/v1/governance/audit` | List audit trail entries |
+| `GET` | `/api/v1/observability/summary` | Get observability summary |
+| `POST` | `/api/v1/notifications/test` | Send a test notification |
+| `GET` | `/ag-ui/events` | AG-UI versioned event stream with bounded reconnect replay |
+| `GET` | `/ag-ui/health` | AG-UI health check |
 
 ---
 

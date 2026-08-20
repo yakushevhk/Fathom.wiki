@@ -1053,3 +1053,25 @@ gc_auto = false
 [[hooks]]
 # (none by default)
 ```
+
+---
+
+## `Environment Variables`
+
+Fathom recognizes the following environment variables:
+
+|Variable|Default|Description|
+|---|---|---|
+|`FATHOM_GOVERNANCE_ENABLED`|`false`|Enable the policy engine|
+|`FATHOM_GOVERNANCE_POLICY`|`""`|Path to policy file (allow/deny rules)|
+|`FATHOM_CREDENTIAL_KEY`|`""`|AES-256-GCM encryption key for the credentials vault (32 bytes, hex-encoded)|
+|`FATHOM_COMPUTER_SERVICE_URL`|`"http://localhost:3000"`|URL of the Playwright computer service|
+|`COMPUTER_SERVICE_URL`|`"http://localhost:3000"`|Alias for FATHOM_COMPUTER_SERVICE_URL|
+|`COMPUTER_TOKEN`|`""`|Authentication token for the computer service|
+|`COMPUTER_IMAGE`|`""`|Docker image for computer containers|
+|`COMPUTER_NETWORK`|`""`|Docker network for computer containers|
+|`COMPUTER_BASE_PORT`|`"3000"`|Base port for computer service port mapping|
+|`COMPUTER_ALLOW_PRIVATE_HOSTS`|`"false"`|Allow the computer service to access private hosts (development only)|
+|`FATHOM_RATE_LIMIT`|`"120"`|Requests per minute per client for HTTP API|
+|`FATHOM_API_KEYS`|`""`|Comma-separated list of API keys for HTTP API authentication|
+```
