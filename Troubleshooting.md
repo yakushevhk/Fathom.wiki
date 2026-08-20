@@ -69,11 +69,7 @@ The key is missing, is empty, is set to a placeholder, or is set to the literal 
    api_key = "…"
    ```
 
-4. **Check environment variables** — the `$PARALLEL_LLM_API_KEY` variable is also supported. If both the config file and the env var are set, the config file takes precedence.
-
-   ```bash
-   echo $PARALLEL_LLM_API_KEY
-   ```
+4. **Check the config file** — the LLM API key is read from `~/.fathom/config.toml` (`[llm] api_key`). An empty or placeholder value causes 401 errors.
 
 5. **Check for whitespace or quotes.** A trailing newline or invisible character in the key value can cause 401 errors. Edit the config file directly to verify:
 
@@ -397,7 +393,7 @@ or the build succeeds but the container exits immediately.
    docker run --rm -it fathom config show
    ```
 
-   If the config file is missing, the container will error out. Mount your config or set `$PARALLEL_LLM_API_KEY`.
+   If the config file is missing, the container will error out. Mount your config at `/home/researcher/.fathom/config.toml`.
 
 ---
 

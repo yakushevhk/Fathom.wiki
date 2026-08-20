@@ -978,7 +978,6 @@ Profiles are loaded from (in priority order):
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `PARALLEL_LLM_API_KEY` | LLM API key (overrides `[llm] api_key`) | — |
 | `PARALLEL_CDP_ENDPOINT` | Chrome DevTools Protocol endpoint | `http://localhost:9222` |
 | `PARALLEL_VISION_API_BASE` | Vision model API base URL | `https://router.y7.hk/v1` |
 | `PARALLEL_VISION_API_KEY` | Vision API key | — |
@@ -994,7 +993,6 @@ Profiles are loaded from (in priority order):
 
 ### Usage Notes
 
-- **`PARALLEL_LLM_API_KEY`** — overrides the `api_key` in `[llm]` config section. Useful in containerized environments.
 - **`FATHOM_API_KEYS`** — required when binding the HTTP server to a non-loopback address. Multiple keys can be comma-separated.
 - **`FATHOM_RATE_LIMIT`** — sliding-window request limit per client. Affects HTTP API only.
 - **`PR_CONFIG`** — absolute or relative path. When set, the default `~/.fathom/config.toml` is ignored entirely.

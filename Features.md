@@ -809,7 +809,7 @@ Exposes all built-in tools to external MCP clients over stdio.
 
 **Supported methods:** `initialize`, `ping`, `tools/list`, `tools/call`
 
-**What tools are exposed:** All 46 built-in tools. External MCP servers configured in `[[mcp.servers]]` are NOT re-exported (to avoid loops).
+**What tools are exposed:** All 63 tools (57 built-in + 6 computer). External MCP servers configured in `[[mcp.servers]]` are NOT re-exported (to avoid loops).
 
 **Important:** All logging goes to stderr. The stdio protocol owns stdout.
 

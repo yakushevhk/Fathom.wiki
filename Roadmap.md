@@ -6,7 +6,7 @@ This document outlines the current state of the Fathom project, the planned feat
 
 ## Current State — v0.2.0
 
-Fathom is currently at **v0.2.0**, a functional autonomous research agent with a mature 10-crate Rust workspace. The project was renamed from `parallel-research` to **Fathom** in this release.
+Fathom is currently at **v0.2.0**, a functional autonomous research agent with a mature 12-crate Rust workspace. The project was renamed from `parallel-research` to **Fathom** in this release.
 
 ### What's already built
 
@@ -14,7 +14,7 @@ Fathom is currently at **v0.2.0**, a functional autonomous research agent with a
 |------|--------|---------|
 | **Core agent loop** | ✅ Stable | Hierarchical sub-agents with 5 roles (coordinator, researcher, analyst, verifier, writer), JoinSet-based runtime, broadcast message bus |
 | **Search backends** | ✅ 7 backends | Linkup, Exa, Tavily, Serper, Brave, Parallel.ai, DuckDuckGo — unified `web_search` tool with hybrid and smart modes |
-| **Tool system** | ✅ 46+5 tools | Web, browser (CDP), filesystem, shell, code analysis, OSINT, memory, vision, git, PDF, REPL, contacts, agent control |
+| **Tool system** | ✅ 63 tools (57 built-in + 6 computer) | Web, browser (CDP), computer use, filesystem, shell, code analysis, OSINT, memory, vision, git, PDF, REPL, contacts, agent control |
 | **OSINT/Lead generation** | ✅ Complete | Email/phone/social extraction, verification, deduplication, CRM push (amoCRM, Bitrix24, HubSpot), Goal Mode |
 | **Semantic memory** | ✅ Complete | Hybrid search (vector + BM25 + RRF), absorb pipeline, entity graph, append-only versioning, digest, GC |
 | **Context management** | ✅ Complete | CJK-aware token counting, tool output truncation, Hermes-style compaction, anti-thrashing, stall detection |
@@ -26,7 +26,7 @@ Fathom is currently at **v0.2.0**, a functional autonomous research agent with a
 | **LLM abstraction** | ✅ Complete | OpenAI-compatible provider, retry logic, streaming, factory, concurrency semaphore |
 | **Export/Notifications** | ✅ Complete | PDF/HTML/JSON/DOCX export, SMTP/Telegram/webhook notifications, lifecycle hooks |
 | **LSP integration** | ✅ Complete | LSP client with auto-detection and auto-installation of language servers |
-| **Testing** | ✅ 624 tests | Unit, integration, E2E, property-based, live tests across all crates |
+| **Testing** | ✅ 1,499 test annotations | Unit, integration, E2E, property-based, live tests across all crates |
 | **Documentation** | ✅ Comprehensive | Architecture, installation, configuration, usage, tools, HTTP API, OSINT/leadgen, memory, benchmarks, development, TUI, MCP, troubleshooting, changelog, guides |
 
 ### Performance baseline (v0.2.0)
@@ -44,7 +44,7 @@ Fathom is currently at **v0.2.0**, a functional autonomous research agent with a
 | Memory absorb | 94–1020 µs/fact |
 | Memory hybrid search @ 1K | 1.6–2.3 ms |
 | Memory digest | ~4.8 ms |
-| Total Rust LOC | 72,031 (141 files) |
+| Total Rust LOC | 115,149 (189 files) |
 
 ---
 
@@ -246,7 +246,7 @@ The v1.0 milestone represents a **stable, production-ready** release with:
 
 ## Contribution Guide
 
-Fathom is an open-source project (MIT license) and contributions of all kinds are welcome — code, documentation, bug reports, feature requests, and community support.
+Fathom is an open-source project (Elastic License 2.0) and contributions of all kinds are welcome — code, documentation, bug reports, feature requests, and community support.
 
 ### Code of Conduct
 
@@ -294,17 +294,19 @@ cargo fmt
 ```
 fathom/
 ├── src/                    # CLI entry point (main.rs + bench.rs)
-├── crates/                 # 10-crate workspace
+├── crates/                 # 12-crate workspace
 │   ├── core/               # Types, config, memory, export, CRM
 │   ├── llm/                # LLM provider abstraction
 │   ├── agent/              # Agent runtime, coordinator, IPC
-│   ├── tools/              # 46+ tools, tool registry, search engine
+│   ├── tools/              # 63 tools (57 built-in + 6 computer), tool registry, search engine
 │   ├── memory/             # Long-term semantic memory
 │   ├── mcp/                # Model Context Protocol (client + server)
 │   ├── persistence/        # SQLite + PostgreSQL storage
 │   ├── server/             # HTTP API (Axum)
 │   ├── tui/                # Terminal UI (ratatui)
-│   └── lsp/                # LSP integration
+│   ├── lsp/                # LSP integration
+│   ├── governance/         # Policy engine, audit trail, credentials vault
+│   └── supervisor/         # Docker-based computer provisioning, health checks
 ├── tests/                  # E2E and integration tests
 ├── docs/                   # Documentation
 └── Cargo.toml              # Workspace manifest

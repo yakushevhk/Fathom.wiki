@@ -427,7 +427,6 @@ When `fast_model` is empty, the main `model` is used for everything. The `fast_m
 
 | Variable | Description | Default |
 |---|---|---|
-| `PARALLEL_LLM_API_KEY` | Overrides `[llm] api_key`. Use in containerized environments. | — |
 | `PARALLEL_CDP_ENDPOINT` | Chrome DevTools Protocol endpoint | `http://localhost:9222` |
 | `PARALLEL_VISION_API_BASE` | Vision model API base | `https://router.y7.hk/v1` |
 | `PARALLEL_VISION_API_KEY` | Vision API key | — |
@@ -736,7 +735,7 @@ The runtime image contains only the binary, CA certificates, and the researcher 
 ```bash
 # Basic run — research query
 docker run -it --rm \
-  -e PARALLEL_LLM_API_KEY="sk-your-key" \
+  -v ./my-config.toml:/home/researcher/.fathom/config.toml \
   -v research-data:/data \
   fathom \
   run "Your research query" --output /data/results/
@@ -744,7 +743,7 @@ docker run -it --rm \
 # HTTP API server
 docker run -d --rm \
   --name fathom-server \
-  -e PARALLEL_LLM_API_KEY="sk-your-key" \
+  -v ./my-config.toml:/home/researcher/.fathom/config.toml \
   -e FATHOM_API_KEYS="sk-api-key" \
   -v research-data:/data \
   -p 8080:8080 \
@@ -753,7 +752,6 @@ docker run -d --rm \
 
 # With custom config file mounted
 docker run -it --rm \
-  -e PARALLEL_LLM_API_KEY="sk-your-key" \
   -v ./my-config.toml:/home/researcher/.fathom/config.toml \
   -v research-data:/data \
   fathom \
@@ -773,7 +771,6 @@ services:
     ports:
       - "8080:8080"
     environment:
-      - PARALLEL_LLM_API_KEY=${PARALLEL_LLM_API_KEY}
       - FATHOM_API_KEYS=${FATHOM_API_KEYS}
       - RUST_LOG=info
     volumes:

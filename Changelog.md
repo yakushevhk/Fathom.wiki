@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **Renamed project from `parallel-research` to Fathom** — updated binary name, workspace root (`Cargo.toml`), all crate names (`pr-core`, `pr-llm`, `pr-agent`, `pr-tools`, `pr-mcp`, `pr-persistence`, `pr-memory`, `pr-server`, `pr-tui`, `pr-lsp`), internal references, documentation, and configuration paths.
+- **Renamed project from `parallel-research` to Fathom** — updated binary name, workspace root (`Cargo.toml`), all crate names (`pr-core`, `pr-llm`, `pr-agent`, `pr-tools`, `pr-mcp`, `pr-persistence`, `pr-memory`, `pr-server`, `pr-tui`, `pr-lsp`, `pr-governance`, `pr-supervisor`), internal references, documentation, and configuration paths.
 - **README overhaul** — added metrics dashboard (LOC, test count, tool count, crate count), performance benchmarks table, expanded feature descriptions with emoji icons, quick-start examples, and a repository structure diagram.
 - **Documentation enrichment** — all docs files expanded with detailed explanations, code examples, edge cases, architectural diagrams, and cross-references. Every crate now has a dedicated `docs/crates/` page.
 
@@ -24,23 +24,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.1.0] — 2026-08-19
 
-**Initial Release** — Fathom (formerly `parallel-research`) is a production-grade AI research agent with hierarchical sub-agents, semantic memory, OSINT capabilities, and 46+ built-in tools.
+**Initial Release** — Fathom (formerly `parallel-research`) is a production-grade AI research agent with hierarchical sub-agents, semantic memory, OSINT capabilities, and 63 tools (57 built-in + 6 computer).
 
 ### Added
 
 #### Core Architecture
 
-- **10-crate Rust workspace** — modular architecture with shared workspace versioning, dependency resolution, and consistent linting/formatting configuration:
+- **12-crate Rust workspace** — modular architecture with shared workspace versioning, dependency resolution, and consistent linting/formatting configuration:
   - `pr-core` — configuration, types, and shared data structures.
   - `pr-llm` — unified LLM provider abstraction.
   - `pr-agent` — agent runtime, lifecycle, and sub-agent orchestration.
-  - `pr-tools` — 46 built-in tools and browser automation suite.
+  - `pr-tools` — 57 built-in tools and 6 computer-use tools.
   - `pr-mcp` — Model Context Protocol client and server.
   - `pr-persistence` — SQLite and PostgreSQL storage backends.
   - `pr-memory` — semantic memory with hybrid search.
   - `pr-server` — Axum-based HTTP API and embedded dashboard.
   - `pr-tui` — Ratatui-based terminal user interface.
   - `pr-lsp` — Language Server Protocol integration.
+  - `pr-governance` — Policy engine, audit trail, credentials vault.
+  - `pr-supervisor` — Docker-based computer provisioning, health checks.
 - **CLI entry point** (`src/main.rs`) with command routing via `clap` — subcommands: `run`, `tui`, `serve`, `mcp-serve`, `memory`, `contacts`, `jobs`.
 - **TOML-based configuration system** covering LLM providers, agent parameters, search backends, memory, contacts, CRM, export, notifications, MCP, context management, and lifecycle hooks.
 - **Dotted-key config value access** (`set_config_value` / `lookup_value`) for runtime overrides without restart.
@@ -83,7 +85,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 #### Tool System
 
-- **46 built-in tools** + **5 browser automation tools** (CDP-based), managed through a central `ToolRegistry` with typed schemas (JSON Schema), validation, and automatic documentation generation.
+- **57 built-in tools** + **6 computer-use tools**, managed through a central `ToolRegistry` with typed schemas (JSON Schema), validation, and automatic documentation generation.
 - **Tool categories:**
 
   | Category | Tools | Description |
@@ -217,7 +219,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Tool discovery and schema caching with automatic refresh.
   - Automatic reconnection on transport failure with exponential backoff.
   - OAuth token refresh for authenticated servers.
-- **MCP Server** (`mcp-serve`) — exposes all 46 tools to external MCP clients (IDE agents, automation platforms, other AI systems) via stdio transport.
+- **MCP Server** (`mcp-serve`) — exposes all 63 tools (57 built-in + 6 computer) to external MCP clients (IDE agents, automation platforms, other AI systems) via stdio transport.
 
 #### LLM Abstraction
 
@@ -249,7 +251,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 #### Testing
 
-- **204 test annotations** across 22 test files (3,735 total assertions).
+- **1,499 test annotations** across 23 test files (4,202 total assertions).
 - **E2E tests**: `e2e_basic_research`, `e2e_multi_agent`, `e2e_real_tools` — full pipeline tests against live APIs.
 - **Integration tests**: `integration_export_notify`, `integration_history` — cross-crate integration tests.
 - **Property-based testing** with `proptest` for memory operations, tool dispatch, and configuration parsing.

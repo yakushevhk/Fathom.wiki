@@ -28,19 +28,19 @@ Fathom is your **virtual remote AI assistant and employee**: deploy it on a serv
 
 | Metric | Value |
 |---|---|
-| **Total Rust LOC** | **72k+** (67,588 source + 4,443 tests) |
-| **Rust files** | 141+ |
+| **Total Rust LOC** | **115,149** (82,218 workspace + 32,931 desktop) |
+| **Rust files** | 189 |
 | **Crates** | **12** (Cargo workspace, strict DAG, no circular deps) |
 | **Tools** | **63** (57 built-in + 6 computer) |
 | **Search backends** | **7** — Linkup, Exa, Tavily, Serper, Brave, Parallel.ai, DuckDuckGo |
-| **Test annotations** | **204** (`#[test]` / `#[tokio::test]` / `#[proptest]`) |
-| **Test files** | **22** |
-| **Assertions** | **3,735** |
+| **Test annotations** | **1,499** (`#[test]` / `#[tokio::test]` / `#[proptest]`) |
+| **Test files** | **23** |
+| **Assertions** | **4,202** |
 | **Agent roles** | 5 (coordinator, researcher, analyst, verifier, writer) |
 | **CRM integrations** | 3 (amoCRM, Bitrix24, HubSpot) |
 | **Export formats** | PDF, HTML, JSON, DOCX, Markdown |
 | **LLM providers** | OpenAI-compatible (DeepSeek, any OpenAI API) |
-| **License** | MIT |
+| **License** | Elastic License 2.0 |
 
 ---
 

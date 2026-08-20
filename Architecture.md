@@ -87,8 +87,9 @@ core  ←──  llm  ←──  agent  ←──  server
               ▼                    ▼                     ▼
         ┌──────────┐       ┌──────────────┐      ┌──────────┐
         │   llm    │       │    tools     │      │  memory  │
-        │(provider │       │(46 tools +   │      │(semantic │
-        │  trait)  │       │  search eng) │      │  store)  │
+        │(provider │       │(63 tools —  │      │(semantic │
+        │  trait)  │       │ 57 built-in │      │  store)  │
+        │          │       │ +6 computer)│      │          │
         └────┬─────┘       └──────┬───────┘      └────┬─────┘
              │                    │                    │
              └──────────┬─────────┴────────────────────┘
@@ -424,7 +425,7 @@ Tool Call from LLM
 ToolRegistry
 ├── HashMap<String, Arc<dyn Tool>>
 │
-├── with_builtins() → registers all 46 tools
+├── with_builtins() → registers all 63 tools (57 built-in + 6 computer)
 │
 ├── register(name, Arc<dyn Tool>)
 │   └── MCP bridge: namespaced as mcp__{server}__{tool}

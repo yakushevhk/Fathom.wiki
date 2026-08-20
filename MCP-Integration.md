@@ -262,7 +262,7 @@ fathom mcp-serve
 
 ### What Tools Are Exposed
 
-All built-in tools are available (50+ at the time of writing; the test suite asserts `> 30`): `read`, `write`, `edit`, `glob`, `grep`, `bash`, `eval`, `web_search`, `task`, `hub`, and many more. The exact list depends on the build configuration — inspect the `tools/list` response from `fathom mcp-serve` for the authoritative set.
+All built-in tools are available (63 tools — 57 built-in + 6 computer): `read`, `write`, `edit`, `glob`, `grep`, `bash`, `eval`, `web_search`, `task`, `hub`, and many more. The exact list depends on the build configuration — inspect the `tools/list` response from `fathom mcp-serve` for the authoritative set.
 
 ### Server Modes
 
